@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Quiz</title>
+    <link rel="stylesheet" href="https://unpkg.com/normalize.css/normalize.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style type="text/css">
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #4b84a2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            color: #333;
+        }
+
+        #app {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .score-board {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .score-value {
+            color: #4b84a2;
+            font-size: 1.2rem;
+        }
+
+        .question-box {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin: 20px 0;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        input {
+            width: 80%;
+            padding: 12px 15px;
+            font-size: 1.2rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.3s;
+            text-align: center;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        input:focus {
+            border-color: #4b84a2;
+        }
+
+        .status {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #888;
+            height: 20px;
+        }
+
+        /* Barre de progression pour le timer */
+        .timer-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 6px;
+            background: #4b84a2;
+            width: 0;
+        }
+
+        /* Animation de la barre */
+        .animate-timer {
+            animation: load 4s linear forwards;
+        }
+
+        @keyframes load {
+            0% { width: 100%; background: #4cd964; }
+            50% { background: #ffcc00; }
+            100% { width: 0; background: #ff3b30; }
+        }
+
+        .game-over {
+            color: #2c3e50;
+        }
+
+        .game-over h2 {
+            margin: 0 0 10px 0;
+        }
+    </style>
+</head>
+
+<body>
+<div id="app">
+    <!-- Écran de fin -->
+    <div v-if="areWeDone" class="game-over">
+        <h2>Terminé !</h2>
+        <p>Score final : <span class="score-value">{{ score }} / {{ totalQuestions }}</span></p>
+    </div>
+
+    <!-- Écran de jeu -->
+    <div v-else>
+        <div class="score-board">
+            Score: <span class="score-value">{{ score }}</span>
+        </div>
+
+        <div class="question-box">
+            {{ question }} ?
+        </div>
+
+        <div>
+            <input
+                    v-model="answer"
+                    placeholder="..."
+                    autofocus
+                    type="number"
+            />
+        </div>
+
+        <div class="status">
+            Prochaine question imminente...
+        </div>
+
+        <!-- La barre de progression redémarre à chaque changement de 'current' grâce à :key -->
+        <div :key="current" class="timer-bar animate-timer"></div>
+    </div>
+</div>
+
+<script type="module">
+    import { createApp, ref, computed } from 'https://unpkg.com/vue@3/dist/vue.esm-browser.js'
+    const App = {
+        setup() {
+            const questions = [
+                'Combien font 2+2',
+                'Combien font 3*5+1',
+                'Quel est le reste de 3/2'
+            ];
+            const answers = [
+                '4',
+                '16',
+                '1'
+            ];
+
+            const score = ref(0);
+            const current = ref(0);
+            const answer = ref(null);
+
+            const question = computed(() => questions[current.value]);
+            const rightAnswer = computed(() => answers[current.value]);
+            const areWeDone = computed(() => questions.length === current.value);
+            const totalQuestions = questions.length;
+
+            const check = () => {
+                // fin du timer si fini
+                if (areWeDone.value) {
+                    clearInterval(interval);
+                    return;
+                }
+
+                // Vérification
+                if (String(answer.value) === String(rightAnswer.value)) {
+                    score.value++;
+                }
+
+                answer.value = null;
+                current.value++;
+
+                // Si dernière question, fin du timer
+                if (areWeDone.value) {
+                    clearInterval(interval);
+                }
+            }
+
+            const interval = setInterval(check, 4000);
+
+            return {
+                question,
+                answer,
+                areWeDone,
+                score,
+                current,
+                totalQuestions
+            }
+        },
+    };
+    createApp(App).mount('#app');
+</script>
+</body>
+</html>
